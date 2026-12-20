@@ -1,0 +1,70 @@
+<?xml version="1.0"?>
+<!--
+SPDX-FileCopyrightText: 2026 Empiricompany <https://empiricompany.com>
+SPDX-License-Identifier: AFL-3.0
+-->
+<config>
+    <modules>
+        <MM_DebugBar>
+            <version>1.0.0</version>
+        </MM_DebugBar>
+    </modules>
+
+    <global>
+        <helpers>
+            <debugbar>
+                <class>MM_DebugBar_Helper</class>
+            </debugbar>
+        </helpers>
+        <models>
+            <debugbar>
+                <class>MM_DebugBar_Model</class>
+            </debugbar>
+            <core>
+                <rewrite>
+                    <logger>MM_DebugBar_Model_Logger</logger>
+                </rewrite>
+            </core>
+        </models>
+        <resource>
+            <connection>
+                <types>
+                    <pdo_mysql>
+                        <adapter>MM_DebugBar_Model_Db_Adapter_Mysql</adapter>
+                    </pdo_mysql>
+                    <pdo_pgsql>
+                        <adapter>MM_DebugBar_Model_Db_Adapter_Pgsql</adapter>
+                    </pdo_pgsql>
+                    <pdo_sqlite>
+                        <adapter>MM_DebugBar_Model_Db_Adapter_Sqlite</adapter>
+                    </pdo_sqlite>
+                </types>
+            </connection>
+        </resource>
+    </global>
+
+    <default>
+        <dev>
+            <debugbar>
+                <enabled>0</enabled>
+                <persistent_history>1</persistent_history>
+                <allow_ips></allow_ips>
+                <slow_query_ms>100</slow_query_ms>
+                <slow_request_ms>1000</slow_request_ms>
+                <slow_block_ms>50</slow_block_ms>
+                <repeated_min_count>2</repeated_min_count>
+                <n_plus_one_min_count>5</n_plus_one_min_count>
+                <max_profiles>20</max_profiles>
+                <max_age_minutes>60</max_age_minutes>
+                <max_items>500</max_items>
+                <max_string_length>2000</max_string_length>
+                <max_sql_length>5000</max_sql_length>
+                <max_depth>5</max_depth>
+                <max_findings>50</max_findings>
+                <max_body_bytes>100000</max_body_bytes>
+                <max_layout_xml_length>50000</max_layout_xml_length>
+                <excluded_paths>debugbar/*,skin/*,js/*,media/*</excluded_paths>
+            </debugbar>
+        </dev>
+    </default>
+</config>

@@ -1,0 +1,48 @@
+{
+    "name": "empiricompany/maho-debugbar",
+    "description": "Developer debug bar for Maho Commerce: request profiles, SQL queries, timeline, layout, cache, sessions, logs, emails, findings and MCP tools for coding agents.",
+    "keywords": ["maho", "debug", "debugbar", "profiler", "queries", "mcp", "developer"],
+    "license": "OSL-3.0",
+    "type": "maho-module",
+    "require": {
+        "php": ">=8.5"
+    },
+    "conflict": {
+        "mahocommerce/maho": "<27.1"
+    },
+    "require-dev": {
+        "friendsofphp/php-cs-fixer": "*",
+        "mahocommerce/maho": "*",
+        "mahocommerce/maho-phpstan-plugin": "*",
+        "phpstan/phpstan": "*",
+        "phpstan/phpstan-deprecation-rules": "*",
+        "phpstan/phpstan-strict-rules": "*",
+        "rector/rector": "*"
+    },
+    "autoload": {
+        "psr-4": {
+            "MahoCLI\\Commands\\": "lib/MahoCLI/Commands/"
+        }
+    },
+    "config": {
+        "allow-plugins": {
+            "mahocommerce/maho-composer-plugin": true
+        },
+        "platform": {
+            "php": "8.5.12"
+        }
+    },
+    "minimum-stability": "dev",
+    "prefer-stable": true,
+    "scripts": {
+        "cs": "vendor/bin/php-cs-fixer fix --dry-run --diff",
+        "cs-fix": "vendor/bin/php-cs-fixer fix",
+        "phpstan": "vendor/bin/phpstan analyze",
+        "rector": "vendor/bin/rector --dry-run",
+        "check": [
+            "@cs",
+            "@phpstan",
+            "@rector"
+        ]
+    }
+}

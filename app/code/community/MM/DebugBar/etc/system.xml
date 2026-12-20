@@ -1,0 +1,101 @@
+<?xml version="1.0"?>
+<!--
+SPDX-FileCopyrightText: 2026 Empiricompany <https://empiricompany.com>
+SPDX-License-Identifier: AFL-3.0
+-->
+<config>
+    <sections>
+        <dev translate="label" module="debugbar">
+            <groups>
+                <debugbar translate="label">
+                    <label>Debug Bar</label>
+                    <sort_order>30</sort_order>
+                    <show_in_default>1</show_in_default>
+                    <show_in_website>1</show_in_website>
+                    <show_in_store>1</show_in_store>
+                    <fields>
+                        <enabled translate="label">
+                            <label>Enabled</label>
+                            <comment>Record request profiles and inject the toolbar only for developer mode and allowed IPs.</comment>
+                            <frontend_type>select</frontend_type>
+                            <source_model>adminhtml/system_config_source_yesno</source_model>
+                            <sort_order>10</sort_order>
+                            <show_in_default>1</show_in_default>
+                            <show_in_website>1</show_in_website>
+                            <show_in_store>1</show_in_store>
+                        </enabled>
+                        <persistent_history translate="label comment">
+                            <label>Persistent History</label>
+                            <comment>Keep captured request profiles across requests in History. Disabled keeps only the latest captured request profile on disk.</comment>
+                            <frontend_type>select</frontend_type>
+                            <source_model>adminhtml/system_config_source_yesno</source_model>
+                            <sort_order>15</sort_order>
+                            <show_in_default>1</show_in_default>
+                            <show_in_website>1</show_in_website>
+                            <show_in_store>1</show_in_store>
+                        </persistent_history>
+                        <allow_ips translate="label comment">
+                            <label>Allowed IPs</label>
+                            <comment>Comma separated IPv4/IPv6 addresses or CIDR ranges. Empty means no client is allowed.</comment>
+                            <frontend_type>text</frontend_type>
+                            <sort_order>20</sort_order>
+                            <show_in_default>1</show_in_default>
+                            <show_in_website>1</show_in_website>
+                            <show_in_store>1</show_in_store>
+                        </allow_ips>
+                        <slow_query_ms translate="label">
+                            <label>Slow Query Threshold (ms)</label>
+                            <frontend_type>text</frontend_type>
+                            <sort_order>50</sort_order>
+                            <show_in_default>1</show_in_default>
+                            <show_in_website>1</show_in_website>
+                            <show_in_store>1</show_in_store>
+                        </slow_query_ms>
+                        <slow_request_ms translate="label">
+                            <label>Slow Request Threshold (ms)</label>
+                            <frontend_type>text</frontend_type>
+                            <sort_order>60</sort_order>
+                            <show_in_default>1</show_in_default>
+                            <show_in_website>1</show_in_website>
+                            <show_in_store>1</show_in_store>
+                        </slow_request_ms>
+                        <slow_block_ms translate="label">
+                            <label>Slow Block Threshold (ms)</label>
+                            <comment>Uncached template blocks whose own render time reaches this threshold raise a finding.</comment>
+                            <frontend_type>text</frontend_type>
+                            <sort_order>65</sort_order>
+                            <show_in_default>1</show_in_default>
+                            <show_in_website>1</show_in_website>
+                            <show_in_store>1</show_in_store>
+                        </slow_block_ms>
+                        <max_profiles translate="label">
+                            <label>Retained Profiles</label>
+                            <frontend_type>text</frontend_type>
+                            <sort_order>70</sort_order>
+                            <show_in_default>1</show_in_default>
+                            <show_in_website>0</show_in_website>
+                            <show_in_store>0</show_in_store>
+                        </max_profiles>
+                        <max_age_minutes translate="label">
+                            <label>Profile Max Age (minutes)</label>
+                            <frontend_type>text</frontend_type>
+                            <sort_order>80</sort_order>
+                            <show_in_default>1</show_in_default>
+                            <show_in_website>0</show_in_website>
+                            <show_in_store>0</show_in_store>
+                        </max_age_minutes>
+                        <excluded_paths translate="label comment">
+                            <label>Excluded Paths</label>
+                            <comment>Comma separated URI prefixes, relative to the request path.</comment>
+                            <frontend_type>text</frontend_type>
+                            <sort_order>90</sort_order>
+                            <show_in_default>1</show_in_default>
+                            <show_in_website>0</show_in_website>
+                            <show_in_store>0</show_in_store>
+                        </excluded_paths>
+                    </fields>
+                </debugbar>
+            </groups>
+        </dev>
+    </sections>
+</config>
