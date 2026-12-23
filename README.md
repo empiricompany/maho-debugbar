@@ -148,16 +148,16 @@ composer require --dev empiricompany/maho-debugbar
 ./maho cache:flush
 ```
 
-Enable the module in the target store and allow only trusted developer IPs:
+Enable the module in the target store:
 
 ```bash
 ./maho config:set dev/debugbar/enabled 1 --scope default --scope-id 0
-./maho config:set dev/debugbar/allow_ips 203.0.113.10 --scope default --scope-id 0
 ```
 
-`dev/debugbar/allow_ips` accepts comma-separated IPv4/IPv6 addresses or CIDR ranges. An empty
-list allows no client. The toolbar and profile endpoint also require developer mode
-(`MAGE_IS_DEVELOPER_MODE` or developer mode in the admin).
+The Debug Bar uses the core Developer Client Restrictions field
+(`dev/restrict/allow_ips`): comma-separated IPv4/IPv6 addresses or CIDR ranges, with empty
+meaning access from any location. It does not define a separate IP field. The toolbar and profile endpoint also require developer
+mode (`MAGE_IS_DEVELOPER_MODE` or developer mode in the admin).
 
 The package never edits `app/etc/local.xml`: the snippets below are optional project-level
 instructions for enabling features that depend on bootstrap-time configuration.
@@ -175,7 +175,7 @@ project `app/etc/local.xml` so the core helper resolves the real client IP:
 
 The debug bar reads the client IP through `Mage::helper('core/http')->getRemoteAddr()`, so the
 same configuration applies to `isDevAllowed()`. Only list headers set by a trusted proxy.
-Without this header setup, `allow_ips` matches the direct connection address.
+Without this header setup, `dev/restrict/allow_ips` matches the direct connection address.
 
 ## Requirement for per-key cache capture
 
@@ -203,7 +203,6 @@ System > Configuration > Advanced > Developer > Debug Bar:
 | Field | Config path | Default | Description |
 | --- | --- | --- | --- |
 | Enabled | `dev/debugbar/enabled` | `0` | Capture profiles and expose the toolbar and profile endpoint. |
-| Allowed IPs | `dev/debugbar/allow_ips` | empty | Comma-separated IPs or CIDR ranges. Empty allows no client. |
 | Slow Query Threshold (ms) | `dev/debugbar/slow_query_ms` | `100` | Finding threshold for slow queries. |
 | Slow Request Threshold (ms) | `dev/debugbar/slow_request_ms` | `1000` | Finding threshold for slow requests. |
 | Slow Block Threshold (ms) | `dev/debugbar/slow_block_ms` | `50` | Own render time threshold for uncached template blocks. |
@@ -211,6 +210,9 @@ System > Configuration > Advanced > Developer > Debug Bar:
 | Persistent History | `dev/debugbar/persistent_history` | `1` | Keep captured profiles across requests; off keeps only the latest request profile on disk. |
 | Profile Max Age (minutes) | `dev/debugbar/max_age_minutes` | `60` | Maximum profile age in minutes. |
 | Excluded Paths | `dev/debugbar/excluded_paths` | `debugbar/*,skin/*,js/*,media/*` | Comma-separated path prefixes excluded from capture. |
+
+The Debug Bar has no separate IP field: it uses the core Developer Client Restrictions
+(`dev/restrict/allow_ips`), where empty means no IP filtering.
 
 Additional capture limits are available in `app/code/community/MM/DebugBar/etc/config.xml`
 (`max_items`, `max_string_length`, `max_sql_length`, `max_depth`, `max_findings`,
@@ -261,7 +263,8 @@ short-lived; use `list_debug_profiles` first to get a current profile id.
 
 ## Security and storage
 
-- Capture requires enabled configuration, developer mode and a matching allowed IP.
+- Capture requires enabled configuration, developer mode and an IP allowed by the core
+  Developer Client Restrictions (`dev/restrict/allow_ips`; empty allows any location).
 - Profiles are stored in `var/debugbar/profiles` with `0600` files in a `0700` directory; they
   are never served as static files.
 - Profile data can contain SQL, session values, email content and request parameters. Keep the

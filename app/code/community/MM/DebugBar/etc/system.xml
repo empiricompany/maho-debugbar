@@ -34,15 +34,6 @@ SPDX-License-Identifier: AFL-3.0
                             <show_in_website>1</show_in_website>
                             <show_in_store>1</show_in_store>
                         </persistent_history>
-                        <allow_ips translate="label comment">
-                            <label>Allowed IPs</label>
-                            <comment>Comma separated IPv4/IPv6 addresses or CIDR ranges. Empty means no client is allowed.</comment>
-                            <frontend_type>text</frontend_type>
-                            <sort_order>20</sort_order>
-                            <show_in_default>1</show_in_default>
-                            <show_in_website>1</show_in_website>
-                            <show_in_store>1</show_in_store>
-                        </allow_ips>
                         <slow_query_ms translate="label">
                             <label>Slow Query Threshold (ms)</label>
                             <frontend_type>text</frontend_type>

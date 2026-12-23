@@ -30,7 +30,7 @@ class MM_DebugBar_Model_Platform
         $modules = [];
         try {
             $config = Mage::getConfig();
-            $modulesNode = $config !== null ? $config->getNode('modules') : false;
+            $modulesNode = $config?->getNode('modules') ?? false;
             if ($modulesNode) {
                 foreach ($modulesNode->children() as $moduleName => $moduleConfig) {
                     $active = strtolower((string) ($moduleConfig->active ?? ''));
@@ -171,15 +171,13 @@ class MM_DebugBar_Model_Platform
                     $groupClass = $groupNode ? $groupNode->getClassName() : 'mage_' . $group . '_' . $type;
                     foreach ($groupConfig->rewrite->children() as $class => $rewriteClass) {
                         $alias = $group . '/' . $class;
-                        if (!isset($rewrites[$alias])) {
-                            $rewrites[$alias] = [
-                                'alias' => $alias,
-                                'type' => $type,
-                                'original_class' => uc_words($groupClass . '_' . $class),
-                                'rewrites' => [],
-                                'conflict' => false,
-                            ];
-                        }
+                        $rewrites[$alias] ??= [
+                            'alias' => $alias,
+                            'type' => $type,
+                            'original_class' => uc_words($groupClass . '_' . $class),
+                            'rewrites' => [],
+                            'conflict' => false,
+                        ];
                         $rewrites[$alias]['rewrites'][] = (string) $rewriteClass;
                         $rewrites[$alias]['conflict'] = count($rewrites[$alias]['rewrites']) > 1;
                     }

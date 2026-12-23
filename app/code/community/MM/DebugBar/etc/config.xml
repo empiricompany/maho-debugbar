@@ -48,7 +48,6 @@ SPDX-License-Identifier: AFL-3.0
             <debugbar>
                 <enabled>0</enabled>
                 <persistent_history>1</persistent_history>
-                <allow_ips></allow_ips>
                 <slow_query_ms>100</slow_query_ms>
                 <slow_request_ms>1000</slow_request_ms>
                 <slow_block_ms>50</slow_block_ms>

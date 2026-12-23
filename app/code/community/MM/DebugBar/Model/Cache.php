@@ -193,7 +193,7 @@ class MM_DebugBar_Model_Cache extends Mage_Core_Model_Cache
             $metadata = $item->getMetadata();
             $rawTags = $metadata[\Symfony\Component\Cache\CacheItem::METADATA_TAGS] ?? [];
             if (is_array($rawTags)) {
-                $tags = array_values(array_unique(array_map('strval', array_values($rawTags))));
+                $tags = array_values(array_unique(array_map(strval(...), array_values($rawTags))));
             }
             $expiry = $metadata[\Symfony\Component\Cache\CacheItem::METADATA_EXPIRY] ?? null;
             if (is_numeric($expiry)) {
@@ -218,7 +218,7 @@ class MM_DebugBar_Model_Cache extends Mage_Core_Model_Cache
             $adapter = $this->getCacheAdapter();
             $item = $adapter->getItem($this->metaKey($id)); // @phpstan-ignore method.internalClass
             $item->set(json_encode([
-                'tags' => array_values(array_map('strval', $tags)),
+                'tags' => array_values(array_map(strval(...), $tags)),
                 'expires_at' => microtime(true) + max(1, $lifetime),
             ], JSON_THROW_ON_ERROR));
             if ($tags !== []) {
@@ -244,7 +244,7 @@ class MM_DebugBar_Model_Cache extends Mage_Core_Model_Cache
             if (!is_array($data)) {
                 return [[], null];
             }
-            $tags = is_array($data['tags'] ?? null) ? array_values(array_map('strval', $data['tags'])) : [];
+            $tags = is_array($data['tags'] ?? null) ? array_values(array_map(strval(...), $data['tags'])) : [];
             $ttl = null;
             if (isset($data['expires_at']) && is_numeric($data['expires_at'])) {
                 $ttl = max(0, (int) ceil((float) $data['expires_at'] - microtime(true)));
@@ -259,7 +259,7 @@ class MM_DebugBar_Model_Cache extends Mage_Core_Model_Cache
     {
         try {
             $config = Mage::getConfig();
-            $node = $config !== null ? $config->getNode('global/cache/lifetime') : false;
+            $node = $config?->getNode('global/cache/lifetime') ?? false;
             if ($node && is_numeric((string) $node)) {
                 return (int) (string) $node;
             }

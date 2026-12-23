@@ -201,23 +201,21 @@ class MM_DebugBar_Model_Profile
             $items[] = $item;
             $totalDuration += $durationMs;
 
-            if (!isset($groups[$shape])) {
-                $groups[$shape] = [
-                    'shape' => $shape,
-                    'count' => 0,
-                    'total_duration_ms' => 0.0,
-                    'max_duration_ms' => 0.0,
-                    'min_duration_ms' => null,
-                    'first_ms' => (float) ($raw['start_ms'] ?? 0),
-                    'binding_hashes' => [],
-                    'value_hashes' => [],
-                    'values_complete' => true,
-                    'core' => true,
-                    'callsites' => [],
-                    'examples' => [],
-                    'first_item' => $item,
-                ];
-            }
+            $groups[$shape] ??= [
+                'shape' => $shape,
+                'count' => 0,
+                'total_duration_ms' => 0.0,
+                'max_duration_ms' => 0.0,
+                'min_duration_ms' => null,
+                'first_ms' => (float) ($raw['start_ms'] ?? 0),
+                'binding_hashes' => [],
+                'value_hashes' => [],
+                'values_complete' => true,
+                'core' => true,
+                'callsites' => [],
+                'examples' => [],
+                'first_item' => $item,
+            ];
 
             $group = &$groups[$shape];
             $group['count']++;
@@ -417,7 +415,7 @@ class MM_DebugBar_Model_Profile
             $cache = Mage::app()->getCache();
             $cacheInfo['adapter_class'] = $cache->getCacheAdapter()::class;
             $config = Mage::getConfig();
-            $node = $config !== null ? $config->getNode('global/cache') : false;
+            $node = $config?->getNode('global/cache') ?? false;
             $cacheInfo['config'] = $node ? $this->_bounds->sanitizeValue($node->asArray(), 0, 30) : [];
             $types = [];
             foreach ($cache->getTypes() as $code => $type) {
@@ -968,24 +966,22 @@ class MM_DebugBar_Model_Profile
             $key = $class . '|' . $type . '|' . md5($shape);
             $classification = $this->classifyCollectionQuery($query);
             $collectionLoads++;
-            if (!isset($groups[$key])) {
-                $groups[$key] = [
-                    'class' => $class,
-                    'core' => MM_DebugBar_Model_CallSite::isCoreClass($class),
-                    'type' => $type,
-                    'query_type' => $classification['query_type'],
-                    'main_table' => $classification['main_table'],
-                    'joins' => $classification['joins'],
-                    'loads' => 0,
-                    'rows_total' => 0,
-                    'rows_max' => 0,
-                    'total_duration_ms' => 0.0,
-                    'max_duration_ms' => 0.0,
-                    'incomplete' => 0,
-                    'query' => $query,
-                    'callsite' => is_array($collection['callsite'] ?? null) ? $collection['callsite'] : [],
-                ];
-            }
+            $groups[$key] ??= [
+                'class' => $class,
+                'core' => MM_DebugBar_Model_CallSite::isCoreClass($class),
+                'type' => $type,
+                'query_type' => $classification['query_type'],
+                'main_table' => $classification['main_table'],
+                'joins' => $classification['joins'],
+                'loads' => 0,
+                'rows_total' => 0,
+                'rows_max' => 0,
+                'total_duration_ms' => 0.0,
+                'max_duration_ms' => 0.0,
+                'incomplete' => 0,
+                'query' => $query,
+                'callsite' => is_array($collection['callsite'] ?? null) ? $collection['callsite'] : [],
+            ];
             $group = &$groups[$key];
             $group['loads']++;
             if (($collection['rows'] ?? null) !== null) {
@@ -1077,9 +1073,7 @@ class MM_DebugBar_Model_Profile
             if ($observerName === '') {
                 continue;
             }
-            if (!isset($timers[$observerName])) {
-                $timers[$observerName] = ['count' => 0, 'sum_ms' => 0.0];
-            }
+            $timers[$observerName] ??= ['count' => 0, 'sum_ms' => 0.0];
             $timers[$observerName]['count'] += (int) ($timer['count'] ?? 0);
             $timers[$observerName]['sum_ms'] += ((float) ($timer['sum'] ?? 0)) * 1000;
         }
@@ -1211,7 +1205,7 @@ class MM_DebugBar_Model_Profile
         $controllerMethod = '';
         try {
             $front = Mage::app()->getFrontController();
-            $actionInstance = $front !== null ? $front->getAction() : null;
+            $actionInstance = $front?->getAction();
             if ($actionInstance !== null) {
                 $controllerClass = $actionInstance::class;
                 $actionName = $request !== null ? (string) ($request->getActionName() ?? '') : '';

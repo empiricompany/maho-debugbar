@@ -10,8 +10,6 @@
 
 declare(strict_types=1);
 
-use Symfony\Component\HttpFoundation\IpUtils;
-
 class MM_DebugBar_Helper_Data extends Mage_Core_Helper_Abstract
 {
     public const string XML_PATH_PREFIX = 'dev/debugbar/';
@@ -21,7 +19,14 @@ class MM_DebugBar_Helper_Data extends Mage_Core_Helper_Abstract
     public function getConfigValue(string $key, mixed $default = null): mixed
     {
         try {
-            $value = Mage::getStoreConfig(self::XML_PATH_PREFIX . $key);
+            // Read the default configuration node directly: Mage::getStoreConfig() loads the store model,
+            // which is not safe from observers fired while stores are being reinitialized after a config save.
+            $config = Mage::getConfig();
+            if ($config === null) {
+                return $default;
+            }
+            $node = $config->getNode('default/' . self::XML_PATH_PREFIX . $key);
+            $value = $node === false ? null : (string) $node;
         } catch (\Throwable) {
             return $default;
         }
@@ -52,22 +57,6 @@ class MM_DebugBar_Helper_Data extends Mage_Core_Helper_Abstract
         }
     }
 
-    /**
-     * @return list<string>
-     */
-    public function getAllowIps(): array
-    {
-        $raw = (string) $this->getConfigValue('allow_ips', '');
-        if ($raw === '') {
-            return [];
-        }
-
-        return array_values(array_filter(
-            array_map('trim', explode(',', $raw)),
-            static fn(string $entry): bool => $entry !== '',
-        ));
-    }
-
     public function isAuthorized(): bool
     {
         if (PHP_SAPI === 'cli') {
@@ -78,7 +67,7 @@ class MM_DebugBar_Helper_Data extends Mage_Core_Helper_Abstract
             return false;
         }
 
-        return $this->isIpAllowed($this->getClientIp());
+        return (bool) Mage::helper('core')->isDevAllowed();
     }
 
     public function isCaptureActive(): bool
@@ -97,28 +86,6 @@ class MM_DebugBar_Helper_Data extends Mage_Core_Helper_Abstract
         }
 
         return (string) ($_SERVER['REMOTE_ADDR'] ?? '');
-    }
-
-    public function isIpAllowed(string $ip): bool
-    {
-        if ($ip === '' || filter_var($ip, FILTER_VALIDATE_IP) === false) {
-            return false;
-        }
-
-        foreach ($this->getAllowIps() as $allowed) {
-            if ($allowed === $ip) {
-                return true;
-            }
-
-            try {
-                if (IpUtils::checkIp($ip, $allowed)) {
-                    return true;
-                }
-            } catch (\Throwable) {
-            }
-        }
-
-        return false;
     }
 
     public function isPathExcluded(?string $path = null): bool

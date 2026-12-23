@@ -12,6 +12,7 @@ declare(strict_types=1);
 
 class MM_DebugBar_ProfileController extends Mage_Core_Controller_Front_Action
 {
+    #[\Override]
     protected ?array $_publicActions = ['view', 'list', 'explain', 'result', 'platform', 'tool'];
 
     #[\Maho\Config\Route(

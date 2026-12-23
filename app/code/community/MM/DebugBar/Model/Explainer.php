@@ -63,7 +63,7 @@ class MM_DebugBar_Model_Explainer
         $rows = array_slice($rows, 0, 200);
         $columns = [];
         if (isset($rows[0]) && is_array($rows[0])) {
-            $columns = array_map('strval', array_keys($rows[0]));
+            $columns = array_map(strval(...), array_keys($rows[0]));
         }
 
         return [
@@ -98,7 +98,7 @@ class MM_DebugBar_Model_Explainer
                     break;
                 }
                 if ($columns === []) {
-                    $columns = array_map('strval', array_keys($row));
+                    $columns = array_map(strval(...), array_keys($row));
                 }
                 $rows[] = $row;
             }
@@ -135,13 +135,7 @@ class MM_DebugBar_Model_Explainer
 
         $queries = is_array($profile['queries'] ?? null) ? $profile['queries'] : [];
         $items = is_array($queries['items'] ?? null) ? $queries['items'] : [];
-        $item = null;
-        foreach ($items as $candidate) {
-            if (is_array($candidate) && (int) ($candidate['seq'] ?? 0) === $sequence) {
-                $item = $candidate;
-                break;
-            }
-        }
+        $item = array_find($items, fn($candidate) => is_array($candidate) && (int) ($candidate['seq'] ?? 0) === $sequence);
         if ($item === null) {
             throw new \InvalidArgumentException('Query not found in the retained profile.');
         }
@@ -232,13 +226,7 @@ class MM_DebugBar_Model_Explainer
 
     private function containsIncompleteMarker(string $value): bool
     {
-        foreach (self::INCOMPLETE_MARKERS as $marker) {
-            if (str_contains($value, $marker)) {
-                return true;
-            }
-        }
-
-        return false;
+        return array_any(self::INCOMPLETE_MARKERS, fn($marker) => str_contains($value, $marker));
     }
 
     private function hasIncompleteValue(mixed $value, int $depth = 0): bool
@@ -250,12 +238,7 @@ class MM_DebugBar_Model_Explainer
             if (array_key_exists('__omitted__', $value)) {
                 return true;
             }
-            foreach ($value as $item) {
-                if ($this->hasIncompleteValue($item, $depth + 1)) {
-                    return true;
-                }
-            }
-            return false;
+            return array_any($value, fn($item) => $this->hasIncompleteValue($item, $depth + 1));
         }
         if (is_string($value)) {
             return $this->containsIncompleteMarker($value);

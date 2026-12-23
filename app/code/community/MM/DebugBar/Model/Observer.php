@@ -163,7 +163,7 @@ class MM_DebugBar_Model_Observer
             return;
         }
         $event = $observer->getEvent();
-        $model = $event !== null ? $event->getObject() : null;
+        $model = $event?->getObject();
         if ($model instanceof Mage_Core_Model_Abstract) {
             MM_DebugBar_Model_Recorder::getInstance()->recordModel($operation, $model);
         }
@@ -297,7 +297,7 @@ class MM_DebugBar_Model_Observer
         }
 
         $event = $observer->getEvent();
-        $exception = $event !== null ? $event->getException() : null;
+        $exception = $event?->getException();
         if ($exception instanceof \Throwable) {
             MM_DebugBar_Model_Recorder::getInstance()->recordException($exception);
         }

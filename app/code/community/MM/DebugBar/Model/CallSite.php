@@ -73,12 +73,7 @@ class MM_DebugBar_Model_CallSite
         if ($normalized === '') {
             return false;
         }
-        foreach (self::CORE_PATH_PREFIXES as $prefix) {
-            if (str_starts_with($normalized, $prefix)) {
-                return true;
-            }
-        }
-        return false;
+        return array_any(self::CORE_PATH_PREFIXES, fn($prefix) => str_starts_with($normalized, $prefix));
     }
 
     /**
@@ -89,12 +84,7 @@ class MM_DebugBar_Model_CallSite
         if ($frames === []) {
             return false;
         }
-        foreach ($frames as $frame) {
-            if (!self::isCorePath((string) ($frame['file'] ?? ''))) {
-                return false;
-            }
-        }
-        return true;
+        return array_all($frames, fn($frame) => self::isCorePath((string) ($frame['file'] ?? '')));
     }
 
     public static function isCoreClass(string $class): bool
@@ -144,12 +134,6 @@ class MM_DebugBar_Model_CallSite
 
     private static function isInternal(string $file): bool
     {
-        foreach (self::INTERNAL_PATH_MARKERS as $marker) {
-            if (str_contains($file, $marker)) {
-                return true;
-            }
-        }
-
-        return false;
+        return array_any(self::INTERNAL_PATH_MARKERS, fn($marker) => str_contains($file, $marker));
     }
 }
